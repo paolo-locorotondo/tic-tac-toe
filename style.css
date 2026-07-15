@@ -1,0 +1,265 @@
+/* ===========================================================
+   Theme variables — light and dark palettes
+   =========================================================== */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --surface-alt: #eef1f8;
+  --text: #1f2430;
+  --text-muted: #6b7280;
+  --border: #d8dee9;
+  --accent: #4f46e5;
+  --x-color: #e11d48;   /* rose  */
+  --o-color: #0ea5e9;   /* sky   */
+  --win-bg: #bbf7d0;    /* green highlight */
+  --shadow: 0 10px 30px rgba(31, 36, 48, 0.12);
+}
+
+[data-theme="dark"] {
+  --bg: #0f1420;
+  --surface: #1a2130;
+  --surface-alt: #232c3d;
+  --text: #e8ecf4;
+  --text-muted: #9aa4b8;
+  --border: #303a4d;
+  --accent: #818cf8;
+  --x-color: #fb7185;
+  --o-color: #38bdf8;
+  --win-bg: #14532d;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ===========================================================
+   Base layout
+   =========================================================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.app {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ---- Header ---- */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+header h1 {
+  font-size: 1.5rem;
+  letter-spacing: -0.5px;
+}
+.header-btns { display: flex; gap: 8px; }
+
+/* Small icon-style buttons in the header */
+.icon-btn {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.icon-btn:hover { transform: translateY(-2px); }
+.icon-btn:active { transform: translateY(0); }
+
+/* ===========================================================
+   Settings panel (names, mark choice, opponent, difficulty)
+   =========================================================== */
+.settings {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+  display: grid;
+  gap: 12px;
+}
+/* min-width:0 lets fields shrink inside grid/flex tracks instead of
+   overflowing to the right (default min-width is auto = content size). */
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.field input, .field select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  width: 100%;      /* fill the track rather than use intrinsic width */
+  min-width: 0;
+}
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.segmented { display: flex; gap: 6px; }
+.segmented button {
+  flex: 1;
+  min-width: 0;     /* allow buttons to shrink evenly instead of overflowing */
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.segmented button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.hidden { display: none !important; }
+
+/* ===========================================================
+   Scoreboard
+   =========================================================== */
+.scoreboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.score-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+}
+.score-card .label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.score-card .value { font-size: 1.6rem; font-weight: 700; }
+.score-card.x .value { color: var(--x-color); }
+.score-card.o .value { color: var(--o-color); }
+
+/* ===========================================================
+   Status area
+   =========================================================== */
+#status {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  min-height: 28px;
+  margin-bottom: 14px;
+  transition: color 0.2s ease;
+}
+#status .turn-x { color: var(--x-color); }
+#status .turn-o { color: var(--o-color); }
+
+/* ===========================================================
+   Game board
+   =========================================================== */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  aspect-ratio: 1 / 1;
+  margin-bottom: 18px;
+}
+.cell {
+  background: var(--surface-alt);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.2rem, 12vw, 3.6rem);
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+}
+.cell:hover:not(.filled) { border-color: var(--accent); }
+.cell.filled { cursor: not-allowed; }
+.cell.x { color: var(--x-color); }
+.cell.o { color: var(--o-color); }
+
+/* Winning cells highlight */
+.cell.win {
+  background: var(--win-bg);
+  border-color: transparent;
+  animation: pulse 0.6s ease;
+}
+
+/* Mark placement animation */
+.cell .mark {
+  display: inline-block;
+  animation: pop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop {
+  0%   { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ===========================================================
+   Action buttons
+   =========================================================== */
+.actions { display: flex; gap: 10px; }
+.btn {
+  flex: 1;
+  border: none;
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+footer {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
