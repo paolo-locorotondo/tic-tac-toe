@@ -1,0 +1,13 @@
+# Render Blueprint — deploys the Node server (server.js) that serves BOTH
+# the static client and the WebSocket multiplayer, so everything (local, AI,
+# and online) works from a single service.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: tic-tac-toe
+    runtime: node
+    plan: free            # free tier sleeps after ~15 min idle (cold start on wake)
+    buildCommand: npm install
+    startCommand: npm start   # runs "node server.js"; Render injects $PORT
+    healthCheckPath: /        # server serves index.html at "/"
+    autoDeploy: true          # redeploy on every push to the tracked branch
