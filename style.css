@@ -142,6 +142,47 @@ header h1 {
 .hidden { display: none !important; }
 
 /* ===========================================================
+   Online multiplayer controls (nested inside the settings card)
+   =========================================================== */
+/* Stack the online controls with their own spacing; the block itself is a
+   single row of the parent #settingsPanel grid (no card styling of its own). */
+#onlinePanel { display: grid; gap: 10px; }
+#onlineLobby { display: grid; gap: 8px; }
+/* Always-visible online status + Rematch/Leave, shown below the board. */
+#onlineActions { display: grid; gap: 10px; }
+/* A horizontal control row that wraps on narrow screens. */
+.online-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.online-row .btn { flex: 1; min-width: 0; }
+#joinCode {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  letter-spacing: 2px;
+  text-align: center;
+}
+/* Connection / room status message. */
+.online-msg {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  min-height: 1.2em;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.online-msg:empty { display: none; }
+.online-msg b { color: var(--text); }
+.online-msg.error { color: var(--x-color); }
+
+/* ===========================================================
    Scoreboard
    =========================================================== */
 .scoreboard {

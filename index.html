@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tic-Tac-Toe</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- defer: run game.js after the HTML is parsed, without blocking rendering -->
+  <!-- defer: run scripts after the HTML is parsed, in order. game.js exposes
+       window.TTT which online.js consumes, so game.js must come first. -->
   <script src="game.js" defer></script>
+  <script src="online.js" defer></script>
 </head>
 <body>
   <div class="app">
@@ -21,7 +23,18 @@
 
     <!-- Settings panel -->
     <section class="settings" id="settingsPanel">
-      <div class="row-2">
+      <!-- Game mode selector — always visible, at the top. -->
+      <div class="field">
+        <label>Opponent</label>
+        <div class="segmented" id="opponentChoice">
+          <button data-opp="human" class="active">2 Players</button>
+          <button data-opp="ai">vs AI</button>
+          <button data-opp="online">Online</button>
+        </div>
+      </div>
+
+      <!-- 2 Players: local player names. -->
+      <div class="row-2" id="localNames">
         <div class="field">
           <label for="nameX">Player X name</label>
           <input type="text" id="nameX" maxlength="12" placeholder="Player X" value="Player X" />
@@ -32,19 +45,12 @@
         </div>
       </div>
 
-      <div class="field">
+      <!-- vs AI: which mark the human plays, and difficulty. -->
+      <div class="field" id="markField">
         <label>Human plays as</label>
         <div class="segmented" id="markChoice">
           <button data-mark="X" class="active">X</button>
           <button data-mark="O">O</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Opponent</label>
-        <div class="segmented" id="opponentChoice">
-          <button data-opp="human" class="active">2 Players</button>
-          <button data-opp="ai">vs AI</button>
         </div>
       </div>
 
@@ -55,6 +61,28 @@
           <option value="medium">Medium (mixed)</option>
           <option value="hard" selected>Hard (unbeatable)</option>
         </select>
+      </div>
+
+      <!-- Online multiplayer controls, inside the same settings card.
+           Shown only when Opponent = Online (like #difficultyField for AI). -->
+      <div class="hidden" id="onlinePanel">
+        <div class="field">
+          <label for="onlineName">Your name</label>
+          <input type="text" id="onlineName" maxlength="12" placeholder="Player" />
+        </div>
+
+        <!-- Lobby controls: create / quick match / join. Hidden once in a game. -->
+        <div id="onlineLobby">
+          <div class="online-row">
+            <button class="btn btn-primary" id="createBtn">Create room</button>
+            <button class="btn btn-secondary" id="quickBtn">Quick match</button>
+          </div>
+          <div class="online-row">
+            <input type="text" id="joinCode" maxlength="4" inputmode="numeric"
+                   placeholder="4-digit code" />
+            <button class="btn btn-secondary" id="joinBtn">Join</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -80,10 +108,21 @@
     <!-- Board -->
     <div class="board" id="board" role="grid" aria-label="Tic Tac Toe board"></div>
 
-    <!-- Actions -->
-    <div class="actions">
+    <!-- Actions (local modes only) -->
+    <div class="actions" id="actions">
       <button class="btn btn-primary" id="newGameBtn">New Game</button>
       <button class="btn btn-secondary" id="resetScoresBtn">Reset Scores</button>
+    </div>
+
+    <!-- Online status + in-game controls. Kept OUTSIDE the collapsible
+         settings card so Rematch / Leave stay reachable when settings
+         are hidden and a game ends. -->
+    <div class="hidden" id="onlineActions">
+      <div id="onlineMsg" class="online-msg"></div>
+      <div class="online-row">
+        <button class="btn btn-primary hidden" id="rematchBtn">Rematch</button>
+        <button class="btn btn-secondary hidden" id="leaveBtn">Leave</button>
+      </div>
     </div>
 
     <footer>Built with vanilla HTML, CSS &amp; JavaScript</footer>

@@ -60,7 +60,13 @@ const el = {
   themeBtn: document.getElementById('themeBtn'),
   muteBtn: document.getElementById('muteBtn'),
   newGameBtn: document.getElementById('newGameBtn'),
-  resetScoresBtn: document.getElementById('resetScoresBtn')
+  resetScoresBtn: document.getElementById('resetScoresBtn'),
+  // Contextual settings sections (shown per selected opponent mode).
+  localNames: document.getElementById('localNames'),
+  markField: document.getElementById('markField'),
+  onlinePanel: document.getElementById('onlinePanel'),
+  actions: document.getElementById('actions'),
+  onlineActions: document.getElementById('onlineActions')
 };
 
 /* =============================================================
@@ -204,8 +210,16 @@ function renderSettings() {
     b.classList.toggle('active', b.dataset.opp === state.settings.opponent));
   el.difficulty.value = state.settings.difficulty;
 
-  // Difficulty only relevant against the AI.
-  el.difficultyField.classList.toggle('hidden', state.settings.opponent !== 'ai');
+  const opponent = state.settings.opponent;
+  // Each opponent mode shows only its own contextual settings section.
+  el.localNames.classList.toggle('hidden', opponent !== 'human'); // 2 Players: names
+  el.markField.classList.toggle('hidden', opponent !== 'ai');     // vs AI: side
+  el.difficultyField.classList.toggle('hidden', opponent !== 'ai'); // vs AI: difficulty
+  el.onlinePanel.classList.toggle('hidden', opponent !== 'online');
+  // Online is server-driven: hide the local New Game / Reset Scores actions,
+  // and show the always-visible online status + Rematch/Leave area instead.
+  el.actions.classList.toggle('hidden', opponent === 'online');
+  el.onlineActions.classList.toggle('hidden', opponent !== 'online');
   el.settingsPanel.classList.toggle('hidden', !state.settings.settingsOpen);
 
   document.documentElement.setAttribute('data-theme', state.settings.theme);
@@ -276,6 +290,12 @@ function placeMark(index) {
 
 // Human clicked cell `index`.
 function handleCellClick(index) {
+  // Online mode is server-driven: hand the click to the network client.
+  if (state.settings.opponent === 'online') {
+    if (window.OnlineClient) window.OnlineClient.handleMove(index);
+    return;
+  }
+
   if (state.over) return;
 
   // In AI mode, ignore clicks while it's the AI's turn.
@@ -373,6 +393,9 @@ function bestMove(board, player) {
    ============================================================= */
 
 function newGame() {
+  // Online games are started by the server, not locally.
+  if (state.settings.opponent === 'online') return;
+
   state.board = Array(9).fill('');
   state.current = 'X';        // X always moves first
   state.over = false;
@@ -420,13 +443,20 @@ function wireEvents() {
     newGame();  // changing sides restarts the round
   });
 
-  // Opponent choice (2 players / AI).
+  // Opponent choice (2 players / AI / online).
   el.opponentChoice.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn) return;
+    const prev = state.settings.opponent;
     state.settings.opponent = btn.dataset.opp;
     renderSettings(); save();
-    newGame();
+
+    if (state.settings.opponent === 'online') {
+      if (window.OnlineClient) window.OnlineClient.enter();
+    } else {
+      if (prev === 'online' && window.OnlineClient) window.OnlineClient.exit();
+      newGame();
+    }
   });
 
   // Difficulty.
@@ -473,5 +503,9 @@ function init() {
     scheduleAiMove();
   }
 }
+
+// Shared API for online.js (loaded after this script). Exposed explicitly so
+// the online client doesn't rely on implicit cross-script global bindings.
+window.TTT = { state, el, renderBoard, escapeHtml, sndMove, sndWin, sndDraw };
 
 init();
