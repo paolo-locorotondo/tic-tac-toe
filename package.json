@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Playable Tic-Tac-Toe web app with local, AI, and online multiplayer modes.",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node test/e2e.js && node test/rematch-alternation.js && node test/heartbeat.js",
+    "demo:atomicity": "node test/atomicity-demo.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

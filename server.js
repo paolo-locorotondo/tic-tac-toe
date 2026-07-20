@@ -287,6 +287,10 @@ function leaveCurrentRoom(ws) {
 const wss = new WebSocketServer({ server });
 
 wss.on('connection', (ws) => {
+  // --- Heartbeat: mark the socket alive; each pong refreshes the flag. ---
+  ws.isAlive = true;
+  ws.on('pong', () => { ws.isAlive = true; });
+
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(raw); } catch (e) { return; }
@@ -306,6 +310,25 @@ wss.on('connection', (ws) => {
   ws.on('close', () => leaveCurrentRoom(ws));
   ws.on('error', () => leaveCurrentRoom(ws));
 });
+
+/* =============================================================
+   Heartbeat sweep — detects half-open connections (dropped Wi-Fi,
+   killed client) that never send a TCP close. Every HEARTBEAT_MS we
+   ping all clients; any socket that hasn't answered with a pong since
+   the previous sweep is terminated. terminate() fires 'close', which
+   runs leaveCurrentRoom() → the room is torn down and the opponent is
+   notified, exactly as for a clean disconnect.
+   ============================================================= */
+const HEARTBEAT_MS = Number(process.env.HEARTBEAT_MS) || 30000;
+const heartbeat = setInterval(() => {
+  wss.clients.forEach((ws) => {
+    if (ws.isAlive === false) return ws.terminate(); // missed last sweep → dead
+    ws.isAlive = false;                               // provisionally dead…
+    ws.ping();                                        // …until a pong arrives
+  });
+}, HEARTBEAT_MS);
+
+wss.on('close', () => clearInterval(heartbeat));
 
 server.listen(PORT, () => {
   console.log(`Tic-Tac-Toe server running at http://localhost:${PORT}`);
